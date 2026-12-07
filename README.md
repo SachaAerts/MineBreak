@@ -31,7 +31,7 @@ sudo apt install python3-tk
 Clone the repository:
  
 ```bash
-git clone https://github.com/<your-username>/minebreak.git
+git clone https://github.com/SachaAerts/MineBreak.git
 cd minebreak
 ```
  
