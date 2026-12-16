@@ -1,14 +1,14 @@
 import tkinter as tk
-from view.menu import Menu
 from scripts.colors import COLORS
+from game_controller import GameController
 
 WINDOW_WIDTH = 1000
 WINDOW_HEIGHT = 700
 
 def start_game():
     window = create_window()
-    menu = Menu(window)
-    menu.create_menu()
+    game_controller = GameController(window)
+    game_controller.show_menu()
     window.mainloop()
 
 def create_window():

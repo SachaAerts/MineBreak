@@ -1,8 +1,8 @@
 import tkinter as tk
+
 from pathlib import Path
-from game_controller import *
-from scripts.button_creator import create_button
-from scripts.colors import COLORS
+from scripts import create_button
+from scripts import COLORS
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOGO_PATH = BASE_DIR / "assets" / "images" / "logo.png"
@@ -10,12 +10,19 @@ LOGO_PATH = BASE_DIR / "assets" / "images" / "logo.png"
 VERSION = "v0.1"
 FONT_FAMILY = "Arial"
 
-class Menu:
-    def __init__(self, window: tk.Tk):
-        self.window = window
+class Menu(tk.Frame):
+    def __init__(self, parent: tk.Tk, on_start_party, on_go_to_settings, on_go_to_stats, on_quit):
+        super().__init__(parent, bg=COLORS["background"])
+
+        self.on_start_party = on_start_party
+        self.on_go_to_settings = on_go_to_settings
+        self.on_go_to_stats = on_go_to_stats
+        self.on_quit = on_quit
+
+        self.create_menu()
 
     def create_menu(self):
-        content = tk.Frame(self.window, bg=COLORS["background"])
+        content = tk.Frame(self, bg=COLORS["background"])
         content.place(relx=0.5, rely=0.5, anchor="center")
 
         logo = tk.PhotoImage(file=LOGO_PATH)
@@ -35,7 +42,7 @@ class Menu:
         self.create_buttons(content)
 
         version_label = tk.Label(
-            self.window,
+            self,
             text=VERSION,
             bg=COLORS["background"],
             fg=COLORS["text_secondary"],
@@ -45,25 +52,25 @@ class Menu:
 
     def create_buttons(self, content):
         start_button = create_button(
-            content, "Jouer", start_party,
+            content, "Jouer", self.on_start_party,
             bg=COLORS["accent"], fg="white",
             hover_bg=COLORS["accent_hover"],
         )
 
         settings_button = create_button(
-            content, "Paramètres", go_to_settings,
+            content, "Paramètres", self.on_go_to_settings,
             bg=COLORS["panel"], fg=COLORS["text"],
             hover_bg=COLORS["panel_hover"],
         )
 
         stats_button = create_button(
-            content, "Statistiques", go_to_stats,
+            content, "Statistiques", self.on_go_to_stats,
             bg=COLORS["panel"], fg=COLORS["text"],
             hover_bg=COLORS["panel_hover"],
         )
 
         exit_button = create_button(
-            content, "Quitter", self.window.destroy,
+            content, "Quitter", self.on_quit,
             bg=COLORS["panel"], fg=COLORS["danger"],
             hover_bg=COLORS["danger"], hover_fg="white",
         )
