@@ -1,3 +1,3 @@
-from .dataclass import Difficulty, DIFFICULTIES
+from .dataclass import Difficulty, DIFFICULTIES, CaseBoard
 
-__all__ = ["Difficulty", "DIFFICULTIES"]
+__all__ = ["Difficulty", "DIFFICULTIES", "CaseBoard"]

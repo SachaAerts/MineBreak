@@ -1,0 +1,7 @@
+from dataclasses import dataclass
+
+@dataclass(frozen=False)
+class CaseBoard:
+    number_of_mines_in_area: int = 0
+    is_trap: bool = False
+    is_hidden: bool = True
