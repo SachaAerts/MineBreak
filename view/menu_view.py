@@ -11,10 +11,10 @@ VERSION = "v0.1"
 FONT_FAMILY = "Arial"
 
 class MenuView(tk.Frame):
-    def __init__(self, parent: tk.Tk, on_start_party, on_go_to_settings, on_go_to_stats, on_quit):
+    def __init__(self, parent: tk.Tk, on_go_to_difficulties_list, on_go_to_settings, on_go_to_stats, on_quit):
         super().__init__(parent, bg=COLORS["background"])
 
-        self.on_start_party = on_start_party
+        self.on_go_to_difficulties_list = on_go_to_difficulties_list
         self.on_go_to_settings = on_go_to_settings
         self.on_go_to_stats = on_go_to_stats
         self.on_quit = on_quit
@@ -52,7 +52,7 @@ class MenuView(tk.Frame):
 
     def create_buttons(self, content):
         start_button = create_button(
-            content, "Jouer", self.on_start_party,
+            content, "Jouer", self.on_go_to_difficulties_list,
             bg=COLORS["accent"], fg="white",
             hover_bg=COLORS["accent_hover"],
         )

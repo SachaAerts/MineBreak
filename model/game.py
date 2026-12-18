@@ -8,5 +8,5 @@ class Game:
         self.flag_number = difficulty.mines
         self.timer = Timer()
         self.board = Board(difficulty)
-        self.is_started = False
+        self.has_started = False
 

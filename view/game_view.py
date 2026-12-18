@@ -2,6 +2,7 @@ import tkinter as tk
 
 from scripts import create_button
 from scripts import COLORS
+from model import DIFFICULTIES
 
 FONT_FAMILY = "Arial"
 
@@ -13,22 +14,43 @@ BOARD_PADDING = 12
 CELL_MAX_SIZE = 40
 CELL_GAP = 2
 
+HEADER_COLUMNS = 4
+
+
+def compute_cell_size(rows, cols):
+    return min(
+        CELL_MAX_SIZE,
+        (BOARD_MAX_WIDTH - 2 * BOARD_PADDING) // cols,
+        (BOARD_MAX_HEIGHT - 2 * BOARD_PADDING) // rows,
+    )
+
+
+def compute_board_width(rows, cols):
+    return cols * compute_cell_size(rows, cols) + 2 * BOARD_PADDING - CELL_GAP
+
+
+# Largeur du header calée sur le plus grand board pour qu'elle soit identique quelle que soit la difficulté
+HEADER_WIDTH = max(compute_board_width(difficulty.rows, difficulty.cols) for difficulty in DIFFICULTIES)
+
 # TODO: Clean le code
 class GameView(tk.Frame):
-    def __init__(self, parent: tk.Tk, board, mines, on_case_click, on_timer_tick, on_give_up):
+    def __init__(self, parent: tk.Tk, board, mines, number_of_flags, on_case_click, on_timer_tick, on_give_up):
         super().__init__(parent, bg=COLORS["background"])
 
         self.board = board
         self.mines = mines
+        self.number_of_flags = number_of_flags
+
         self.on_case_click = on_case_click
         self.on_timer_tick = on_timer_tick
         self.on_give_up = on_give_up
 
         self.timer_label = None
         self.timer_job = None
+        self.flags_label = None
 
         self.create_game()
-        self.update_timer()
+        self.update_timer() #TODO: Appeler update_timer la première quand le joueur clique sur la première case
 
     def create_game(self):
         content = tk.Frame(self, bg=COLORS["background"])
@@ -42,17 +64,23 @@ class GameView(tk.Frame):
 
     def create_header(self, parent):
         header = tk.Frame(parent, bg=COLORS["background"])
-        header.columnconfigure(0, weight=1, uniform="header")
-        header.columnconfigure(1, weight=1, uniform="header")
-        header.columnconfigure(2, weight=1, uniform="header")
+        for column in range(HEADER_COLUMNS):
+            header.columnconfigure(
+                column, weight=1, uniform="header", minsize=HEADER_WIDTH // HEADER_COLUMNS
+            )
 
         mines_panel = self.create_info_panel(header, "Mines", str(self.mines))
         mines_panel.grid(row=0, column=0, sticky="w")
 
+        flags_panel, self.flags_label = self.create_info_panel(
+            header, "Drapeaux", str(self.number_of_flags), return_value_label=True
+        )
+        flags_panel.grid(row=0, column=1)
+
         timer_panel, self.timer_label = self.create_info_panel(
             header, "Temps", "00:00", return_value_label=True
         )
-        timer_panel.grid(row=0, column=1)
+        timer_panel.grid(row=0, column=2)
 
         give_up_button = create_button(
             header, "Abandonner", self.on_give_up,
@@ -60,7 +88,7 @@ class GameView(tk.Frame):
             hover_bg=COLORS["danger"], hover_fg="white",
             width=12, font=(FONT_FAMILY, 12, "bold"),
         )
-        give_up_button.grid(row=0, column=2, sticky="e")
+        give_up_button.grid(row=0, column=3, sticky="e")
 
         return header
 
@@ -91,15 +119,11 @@ class GameView(tk.Frame):
 
     def create_board(self, parent):
         rows, cols = self.board.rows, self.board.cols
-        cell_size = min(
-            CELL_MAX_SIZE,
-            (BOARD_MAX_WIDTH - 2 * BOARD_PADDING) // cols,
-            (BOARD_MAX_HEIGHT - 2 * BOARD_PADDING) // rows,
-        )
+        cell_size = compute_cell_size(rows, cols)
 
         canvas = tk.Canvas(
             parent,
-            width=cols * cell_size + 2 * BOARD_PADDING - CELL_GAP,
+            width=compute_board_width(rows, cols),
             height=rows * cell_size + 2 * BOARD_PADDING - CELL_GAP,
             bg=COLORS["panel"],
             highlightthickness=0,
@@ -126,6 +150,10 @@ class GameView(tk.Frame):
     def set_cell_hover(canvas, cell, hovered):
         canvas.itemconfig(cell, fill=COLORS["accent"] if hovered else COLORS["panel_hover"])
         canvas.config(cursor="hand2" if hovered else "")
+
+    def update_flags(self, number_of_flags):
+        self.number_of_flags = number_of_flags
+        self.flags_label.config(text=str(number_of_flags))
 
     def update_timer(self):
         self.timer_label.config(text=self.on_timer_tick())
