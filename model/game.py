@@ -1,12 +1,12 @@
 from model.dataclass.difficulty import Difficulty
 from model.board import Board
+from model.timer import Timer
 
 class Game:
     def __init__(self, difficulty: Difficulty):
         self.difficulty = difficulty
         self.flag_number = difficulty.mines
-        self.timer = 0
+        self.timer = Timer()
         self.board = Board(difficulty)
-
-    # TODO: Faire une classe pour le timer
+        self.is_started = False
 

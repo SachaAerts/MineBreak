@@ -14,7 +14,7 @@ PREVIEW_HEIGHT = 90
 PREVIEW_CELL = 5
 
 
-class DifficultiesList(tk.Frame):
+class DifficultiesListView(tk.Frame):
     def __init__(self, parent: tk.Tk, difficulties_list, on_select_difficulty, on_back):
         super().__init__(parent, bg=COLORS["background"])
 

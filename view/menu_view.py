@@ -10,7 +10,7 @@ LOGO_PATH = BASE_DIR / "assets" / "images" / "logo.png"
 VERSION = "v0.1"
 FONT_FAMILY = "Arial"
 
-class Menu(tk.Frame):
+class MenuView(tk.Frame):
     def __init__(self, parent: tk.Tk, on_start_party, on_go_to_settings, on_go_to_stats, on_quit):
         super().__init__(parent, bg=COLORS["background"])
 

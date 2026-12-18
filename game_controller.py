@@ -1,21 +1,41 @@
 import tkinter as tk
 
-from model import DIFFICULTIES
-from view import DifficultiesList
-from view import Menu
+from model import DIFFICULTIES, Game
+from view import DifficultiesListView, MenuView, GameView
 
 class GameController:
     def __init__(self, window: tk.Tk):
         self.window = window
         self.current_view = None
+        self.game = None
 
     def show_menu(self):
         self.change_view(
-            Menu,
+            MenuView,
             on_start_party=self.start_party,
             on_go_to_settings=self.go_to_settings,
             on_go_to_stats=self.go_to_stats,
             on_quit=self.window.destroy,
+        )
+
+    def show_difficulties_list(self):
+        self.change_view(
+            DifficultiesListView,
+            difficulties_list=DIFFICULTIES,
+            on_select_difficulty=self.select_difficulty,
+            on_back=self.show_menu,
+        )
+
+    def show_party(self, difficulty):
+        self.game = Game(difficulty)
+        self.game.timer.start()
+        self.change_view(
+            GameView,
+            board=self.game.board,
+            mines=difficulty.mines,
+            on_case_click=self.click_case,
+            on_timer_tick=self.set_game_timer,
+            on_give_up=self.give_up,
         )
 
     def change_view(self, view_class, **kwargs):
@@ -25,22 +45,26 @@ class GameController:
         self.current_view = view_class(self.window, **kwargs)
         self.current_view.pack(expand=True, fill="both")
 
-    def show_difficulties_list(self):
-        self.change_view(
-            DifficultiesList,
-            difficulties_list=DIFFICULTIES,
-            on_select_difficulty=self.select_difficulty,
-            on_back=self.show_menu,
-        )
-
     def start_party(self):
         self.show_difficulties_list()
 
     def select_difficulty(self, difficulty):
-        print(f"Starting party: {difficulty.name} ({difficulty.size_label}, {difficulty.mines} mines)")
+        self.show_party(difficulty)
 
     def go_to_settings(self):
         print("Going to settings")
 
     def go_to_stats(self):
         print("Going to stats")
+
+    def set_game_timer(self):
+        return self.game.timer.elapsed()
+
+    def click_case(self, row, col):
+        print(f"Case cliquée : ligne {row}, colonne {col}")
+
+    def give_up(self):
+        self.game.timer.stop()
+        self.show_menu()
+
+    # TODO: Trier les fonctions pour les classer par view
