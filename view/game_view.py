@@ -14,25 +14,20 @@ BOARD_PADDING = 12
 CELL_MAX_SIZE = 40
 CELL_GAP = 2
 
-HEADER_COLUMNS = 4
+def compute_cell_size(rows, cols):                                                                          #
+    return min(                                                                                             #
+        CELL_MAX_SIZE,                                                                                      #
+        (BOARD_MAX_WIDTH - 2 * BOARD_PADDING) // cols,                                                      #
+        (BOARD_MAX_HEIGHT - 2 * BOARD_PADDING) // rows,                                                     #
+    )                                                                                                       #  Header size
+                                                                                                            #
+def compute_board_width(rows, cols):                                                              #
+    return cols * compute_cell_size(rows, cols) + 2 * BOARD_PADDING - CELL_GAP                              #
+                                                                                                            #
+HEADER_WIDTH = max(compute_board_width(difficulty.rows, difficulty.cols) for difficulty in DIFFICULTIES)    #
+HEADER_COLUMNS = 4                                                                                          #
 
 
-def compute_cell_size(rows, cols):
-    return min(
-        CELL_MAX_SIZE,
-        (BOARD_MAX_WIDTH - 2 * BOARD_PADDING) // cols,
-        (BOARD_MAX_HEIGHT - 2 * BOARD_PADDING) // rows,
-    )
-
-
-def compute_board_width(rows, cols):
-    return cols * compute_cell_size(rows, cols) + 2 * BOARD_PADDING - CELL_GAP
-
-
-# Largeur du header calée sur le plus grand board pour qu'elle soit identique quelle que soit la difficulté
-HEADER_WIDTH = max(compute_board_width(difficulty.rows, difficulty.cols) for difficulty in DIFFICULTIES)
-
-# TODO: Clean le code
 class GameView(tk.Frame):
     def __init__(self, parent: tk.Tk, board, mines, number_of_flags, on_case_click, on_timer_tick, on_give_up):
         super().__init__(parent, bg=COLORS["background"])
@@ -61,6 +56,9 @@ class GameView(tk.Frame):
 
         board_canvas = self.create_board(content)
         board_canvas.pack()
+
+
+############################################################## Header ##############################################################
 
     def create_header(self, parent):
         header = tk.Frame(parent, bg=COLORS["background"])
@@ -92,30 +90,8 @@ class GameView(tk.Frame):
 
         return header
 
-    def create_info_panel(self, parent, title, value, return_value_label=False):
-        panel = tk.Frame(parent, bg=COLORS["panel"], padx=20, pady=6)
 
-        title_label = tk.Label(
-            panel,
-            text=title.upper(),
-            bg=COLORS["panel"],
-            fg=COLORS["text_secondary"],
-            font=(FONT_FAMILY, 9, "bold"),
-        )
-        title_label.pack()
-
-        value_label = tk.Label(
-            panel,
-            text=value,
-            bg=COLORS["panel"],
-            fg=COLORS["accent"],
-            font=(FONT_FAMILY, 20, "bold"),
-        )
-        value_label.pack()
-
-        if return_value_label:
-            return panel, value_label
-        return panel
+############################################################## Board ##############################################################
 
     def create_board(self, parent):
         rows, cols = self.board.rows, self.board.cols
@@ -146,10 +122,8 @@ class GameView(tk.Frame):
         canvas.tag_bind(cell, "<Enter>", lambda event: self.set_cell_hover(canvas, cell, True))
         canvas.tag_bind(cell, "<Leave>", lambda event: self.set_cell_hover(canvas, cell, False))
 
-    @staticmethod
-    def set_cell_hover(canvas, cell, hovered):
-        canvas.itemconfig(cell, fill=COLORS["accent"] if hovered else COLORS["panel_hover"])
-        canvas.config(cursor="hand2" if hovered else "")
+
+############################################################ Updaters ############################################################
 
     def update_flags(self, number_of_flags):
         self.number_of_flags = number_of_flags
@@ -159,8 +133,36 @@ class GameView(tk.Frame):
         self.timer_label.config(text=self.on_timer_tick())
         self.timer_job = self.after(TIMER_REFRESH_MS, self.update_timer)
 
-    def destroy(self):
-        if self.timer_job is not None:
-            self.after_cancel(self.timer_job)
-            self.timer_job = None
-        super().destroy()
+
+######################################################### Static methods #########################################################
+
+    @staticmethod
+    def set_cell_hover(canvas, cell, hovered):
+        canvas.itemconfig(cell, fill=COLORS["accent"] if hovered else COLORS["panel_hover"])
+        canvas.config(cursor="hand2" if hovered else "")
+
+    @staticmethod
+    def create_info_panel(parent, title, value, return_value_label=False):
+        panel = tk.Frame(parent, bg=COLORS["panel"], padx=20, pady=6)
+
+        title_label = tk.Label(
+            panel,
+            text=title.upper(),
+            bg=COLORS["panel"],
+            fg=COLORS["text_secondary"],
+            font=(FONT_FAMILY, 9, "bold"),
+        )
+        title_label.pack()
+
+        value_label = tk.Label(
+            panel,
+            text=value,
+            bg=COLORS["panel"],
+            fg=COLORS["accent"],
+            font=(FONT_FAMILY, 20, "bold"),
+        )
+        value_label.pack()
+
+        if return_value_label:
+            return panel, value_label
+        return panel
