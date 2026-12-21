@@ -12,9 +12,12 @@ class Game:
 
     def reveal_case(self, row, col):
         if not self.has_started:
-            # TODO: Faire la logique pour révéler une case
-            # TODO: Générer les mines et les chiffres
             self.has_started = True
-            return
+            self.board.generate_board(self.difficulty.mines, row, col)
+            return self.board.reveal_case(self.board.game_board[row][col])
 
-        # Appeler la fonction pour reveal une case
+        return self.board.reveal_case(self.board.game_board[row][col])
+
+    # TODO: Faire la condition de victoire et de défaite
+    # TODO: Faire un bouton de pause
+    # TODO: Faire un bouton pour accéder aux paramètres

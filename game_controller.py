@@ -75,7 +75,9 @@ class GameController:
         self.current_view.update_flags(number_of_flags)
 
     def click_case(self, row, col):
-        print(f"Case cliquée : ligne {row}, colonne {col}")
+        if not self.game.has_started: self.current_view.update_timer()
+        board = self.game.reveal_case(row, col)
+        self.current_view.update_board(board)
 
     def give_up(self):
         self.game.timer.stop()

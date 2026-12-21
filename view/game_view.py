@@ -1,10 +1,28 @@
 import tkinter as tk
 
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageTk
 from scripts import create_button
 from scripts import COLORS
 from model import DIFFICULTIES
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+MINE_IMAGE_PATH = BASE_DIR / "assets" / "images" / "mine.png"
+PIXEL_FONT_PATH = BASE_DIR / "assets" / "fonts" / "PressStart2P-Regular.ttf"
+
 FONT_FAMILY = "Arial"
+
+CELL_EVENTS = ("<Button-1>", "<Enter>", "<Leave>")
+NUMBER_COLORS = {
+    1: "#6C8CFF",
+    2: "#5FD38D",
+    3: "#F16B73",
+    4: "#B48CFF",
+    5: "#FFB86C",
+    6: "#5FD3D3",
+    7: "#F2F3F5",
+    8: "#A5AAB6",
+}
 
 TIMER_REFRESH_MS = 1000
 
@@ -44,8 +62,13 @@ class GameView(tk.Frame):
         self.timer_job = None
         self.flags_label = None
 
+        self.board_canvas = None
+        self.cells = []
+        self.revealed_cells = set()
+        self.cell_size = compute_cell_size(board.rows, board.cols)
+        self.images = {}
+
         self.create_game()
-        self.update_timer() #TODO: Appeler update_timer la première quand le joueur clique sur la première case
 
     def create_game(self):
         content = tk.Frame(self, bg=COLORS["background"])
@@ -95,7 +118,7 @@ class GameView(tk.Frame):
 
     def create_board(self, parent):
         rows, cols = self.board.rows, self.board.cols
-        cell_size = compute_cell_size(rows, cols)
+        cell_size = self.cell_size
 
         canvas = tk.Canvas(
             parent,
@@ -105,7 +128,9 @@ class GameView(tk.Frame):
             highlightthickness=0,
         )
 
+        self.cells = []
         for row in range(rows):
+            cells_row = []
             for col in range(cols):
                 x = BOARD_PADDING + col * cell_size
                 y = BOARD_PADDING + row * cell_size
@@ -114,7 +139,10 @@ class GameView(tk.Frame):
                     fill=COLORS["panel_hover"], outline="",
                 )
                 self.bind_cell_events(canvas, cell, row, col)
+                cells_row.append(cell)
+            self.cells.append(cells_row)
 
+        self.board_canvas = canvas
         return canvas
 
     def bind_cell_events(self, canvas, cell, row, col):
@@ -133,6 +161,62 @@ class GameView(tk.Frame):
         self.timer_label.config(text=self.on_timer_tick())
         self.timer_job = self.after(TIMER_REFRESH_MS, self.update_timer)
 
+    def update_board(self, game_board=None):
+        if game_board is None:
+            game_board = self.board.game_board
+
+        for row, cases_row in enumerate(game_board):
+            for col, case in enumerate(cases_row):
+                if case.is_hidden or (row, col) in self.revealed_cells:
+                    continue
+                self.reveal_cell(row, col, case)
+
+    def reveal_cell(self, row, col, case):
+        canvas = self.board_canvas
+        cell = self.cells[row][col]
+
+        self.disable_cell(canvas, cell)
+        canvas.itemconfig(cell, fill=COLORS["danger"] if case.is_trap else COLORS["background"])
+        self.revealed_cells.add((row, col))
+
+        if case.is_trap:
+            image = self.get_mine_image()
+        elif case.number_of_mines_in_area != 0:
+            image = self.get_number_image(case.number_of_mines_in_area)
+        else:
+            return
+
+        x, y = canvas.coords(cell)[:2]
+        canvas.create_image(x, y, image=image, anchor="nw")
+
+
+############################################################# Images #############################################################
+
+    def get_mine_image(self):
+        if "mine" not in self.images:
+            inner_size = self.cell_size - CELL_GAP
+            image = Image.open(MINE_IMAGE_PATH).convert("RGBA")
+            image = image.resize((inner_size, inner_size), Image.Resampling.NEAREST)
+            self.images["mine"] = ImageTk.PhotoImage(image)
+        return self.images["mine"]
+
+    def get_number_image(self, number):
+        key = f"number_{number}"
+        if key not in self.images:
+            inner_size = self.cell_size - CELL_GAP
+            font_size = max(8, (inner_size // 2) // 8 * 8)
+            font = ImageFont.truetype(str(PIXEL_FONT_PATH), font_size)
+
+            image = Image.new("RGBA", (inner_size, inner_size), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(image)
+            draw.fontmode = "1"
+            draw.text(
+                (inner_size / 2, inner_size / 2), str(number),
+                font=font, fill=NUMBER_COLORS.get(number, COLORS["text"]), anchor="mm",
+            )
+            self.images[key] = ImageTk.PhotoImage(image)
+        return self.images[key]
+
 
 ######################################################### Static methods #########################################################
 
@@ -140,6 +224,12 @@ class GameView(tk.Frame):
     def set_cell_hover(canvas, cell, hovered):
         canvas.itemconfig(cell, fill=COLORS["accent"] if hovered else COLORS["panel_hover"])
         canvas.config(cursor="hand2" if hovered else "")
+
+    @staticmethod
+    def disable_cell(canvas, cell):
+        for event in CELL_EVENTS:
+            canvas.tag_unbind(cell, event)
+        canvas.config(cursor="")
 
     @staticmethod
     def create_info_panel(parent, title, value, return_value_label=False):
