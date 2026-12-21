@@ -65,6 +65,8 @@ class GameController:
             on_case_click=self.click_case,
             on_timer_tick=self.set_game_timer,
             on_give_up=self.give_up,
+            on_plant_flag=self.plant_a_flag,
+            on_take_down_flag=self.take_down_a_flag,
         )
 
     def set_game_timer(self):
@@ -76,8 +78,25 @@ class GameController:
 
     def click_case(self, row, col):
         if not self.game.has_started: self.current_view.update_timer()
+
+        if self.game.has_player_select_mine(row, col):
+            self.game.reveal_all_mines()
+            timer = self.game.end_timer()
+            # TODO: Créer une fonction pour passer sur la fenetre de game over
+
         board = self.game.reveal_case(row, col)
         self.current_view.update_board(board)
+
+    def plant_a_flag(self):
+        if not self.game.is_possible_to_plant_a_flag(): return
+
+        self.game.plant_a_flag()
+        self.current_view.update_flags(self.game.flag_number)
+
+    def take_down_a_flag(self):
+        self.game.take_down_a_flag()
+        self.current_view.update_flags(self.game.flag_number)
+
 
     def give_up(self):
         self.game.timer.stop()

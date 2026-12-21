@@ -10,6 +10,16 @@ class Game:
         self.board = Board(difficulty)
         self.has_started = False
 
+    def has_player_select_mine(self, row, col):
+        return self.board.has_player_select_mine(row, col)
+
+    def reveal_all_mines(self):
+        self.board.reveal_all_mines()
+
+    def end_timer(self):
+        self.timer.stop()
+        return self.timer.elapsed()
+
     def reveal_case(self, row, col):
         if not self.has_started:
             self.has_started = True
@@ -21,3 +31,12 @@ class Game:
     # TODO: Faire la condition de victoire et de défaite
     # TODO: Faire un bouton de pause
     # TODO: Faire un bouton pour accéder aux paramètres
+
+    def is_possible_to_plant_a_flag(self):
+        return self.flag_number > 0
+
+    def plant_a_flag(self):
+        self.flag_number -= 1
+
+    def take_down_a_flag(self):
+        self.flag_number += 1

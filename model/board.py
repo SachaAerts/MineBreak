@@ -25,6 +25,13 @@ class Board:
 
         return board
 
+    def has_player_select_mine(self, row, col):
+        return self.game_board[row][col].is_trap
+
+    def reveal_all_mines(self):
+        for mine in self.mines:
+            self.game_board[mine.row][mine.col].is_hidden = False
+
 
 ######################################################## Generating board content ########################################################
 
@@ -80,11 +87,6 @@ class Board:
     def reveal_case(self, case_selected: CaseBoard):
         if case_selected.number_of_mines_in_area != 0:   #
             case_selected.is_hidden = False              # Verif if case selected is a number
-            return self.game_board                       #
-
-        if case_selected.is_trap:                        #
-            case_selected.is_hidden = False              # Verif if case selected has a mine
-            print("Il y a une mine")                     # TODO: Changer le comportement de cette condition pour que ca mette le message de game over
             return self.game_board                       #
 
         self.explore_cases(case_selected)

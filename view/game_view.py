@@ -8,11 +8,13 @@ from model import DIFFICULTIES
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MINE_IMAGE_PATH = BASE_DIR / "assets" / "images" / "mine.png"
+FLAG_IMAGE_PATH = BASE_DIR / "assets" / "images" / "flag.png"
 PIXEL_FONT_PATH = BASE_DIR / "assets" / "fonts" / "PressStart2P-Regular.ttf"
 
 FONT_FAMILY = "Arial"
 
-CELL_EVENTS = ("<Button-1>", "<Enter>", "<Leave>")
+RIGHT_CLICK_EVENTS = ("<Button-2>", "<Button-3>")
+CELL_EVENTS = ("<Button-1>", *RIGHT_CLICK_EVENTS, "<Enter>", "<Leave>")
 NUMBER_COLORS = {
     1: "#6C8CFF",
     2: "#5FD38D",
@@ -47,7 +49,8 @@ HEADER_COLUMNS = 4                                                              
 
 
 class GameView(tk.Frame):
-    def __init__(self, parent: tk.Tk, board, mines, number_of_flags, on_case_click, on_timer_tick, on_give_up):
+    def __init__(self, parent: tk.Tk, board, mines, number_of_flags, on_case_click, on_timer_tick, on_give_up,
+                 on_plant_flag, on_take_down_flag):
         super().__init__(parent, bg=COLORS["background"])
 
         self.board = board
@@ -57,6 +60,8 @@ class GameView(tk.Frame):
         self.on_case_click = on_case_click
         self.on_timer_tick = on_timer_tick
         self.on_give_up = on_give_up
+        self.on_plant_flag = on_plant_flag
+        self.on_take_down_flag = on_take_down_flag
 
         self.timer_label = None
         self.timer_job = None
@@ -65,6 +70,7 @@ class GameView(tk.Frame):
         self.board_canvas = None
         self.cells = []
         self.revealed_cells = set()
+        self.flags = {}  # (row, col) -> flag image id on the canvas
         self.cell_size = compute_cell_size(board.rows, board.cols)
         self.images = {}
 
@@ -146,9 +152,38 @@ class GameView(tk.Frame):
         return canvas
 
     def bind_cell_events(self, canvas, cell, row, col):
-        canvas.tag_bind(cell, "<Button-1>", lambda event: self.on_case_click(row, col))
+        canvas.tag_bind(cell, "<Button-1>", lambda event: self.handle_left_click(row, col))
+        for event_name in RIGHT_CLICK_EVENTS:
+            canvas.tag_bind(cell, event_name, lambda event: self.toggle_flag(row, col))
         canvas.tag_bind(cell, "<Enter>", lambda event: self.set_cell_hover(canvas, cell, True))
         canvas.tag_bind(cell, "<Leave>", lambda event: self.set_cell_hover(canvas, cell, False))
+
+
+############################################################# Flags #############################################################
+
+    def handle_left_click(self, row, col):
+        if (row, col) in self.flags:
+            return
+        self.on_case_click(row, col)
+
+    def toggle_flag(self, row, col):
+        if (row, col) in self.flags:
+            self.remove_flag(row, col)
+            self.on_take_down_flag()
+        elif self.number_of_flags > 0:
+            self.place_flag(row, col)
+            self.on_plant_flag()
+
+    def place_flag(self, row, col):
+        canvas = self.board_canvas
+        x, y = canvas.coords(self.cells[row][col])[:2]
+        # "disabled" so the image doesn't catch mouse events: hover and clicks still reach the cell under it
+        self.flags[(row, col)] = canvas.create_image(
+            x, y, image=self.get_flag_image(), anchor="nw", state="disabled"
+        )
+
+    def remove_flag(self, row, col):
+        self.board_canvas.delete(self.flags.pop((row, col)))
 
 
 ############################################################ Updaters ############################################################
@@ -175,6 +210,10 @@ class GameView(tk.Frame):
         canvas = self.board_canvas
         cell = self.cells[row][col]
 
+        if (row, col) in self.flags:
+            self.remove_flag(row, col)
+            self.on_take_down_flag()
+
         self.disable_cell(canvas, cell)
         canvas.itemconfig(cell, fill=COLORS["danger"] if case.is_trap else COLORS["background"])
         self.revealed_cells.add((row, col))
@@ -199,6 +238,14 @@ class GameView(tk.Frame):
             image = image.resize((inner_size, inner_size), Image.Resampling.NEAREST)
             self.images["mine"] = ImageTk.PhotoImage(image)
         return self.images["mine"]
+
+    def get_flag_image(self):
+        if "flag" not in self.images:
+            inner_size = self.cell_size - CELL_GAP
+            image = Image.open(FLAG_IMAGE_PATH).convert("RGBA")
+            image = image.resize((inner_size, inner_size), Image.Resampling.LANCZOS)
+            self.images["flag"] = ImageTk.PhotoImage(image)
+        return self.images["flag"]
 
     def get_number_image(self, number):
         key = f"number_{number}"
