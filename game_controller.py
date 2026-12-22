@@ -1,7 +1,8 @@
 import tkinter as tk
 
 from model import DIFFICULTIES, Game
-from view import DifficultiesListView, MenuView, GameView
+from view import *
+
 
 class GameController:
     def __init__(self, window: tk.Tk):
@@ -56,7 +57,6 @@ class GameController:
 
     def show_party(self, difficulty):
         self.game = Game(difficulty)
-        self.game.timer.start()
         self.change_view(
             GameView,
             board=self.game.board,
@@ -77,15 +77,34 @@ class GameController:
         self.current_view.update_flags(number_of_flags)
 
     def click_case(self, row, col):
-        if not self.game.has_started: self.current_view.update_timer()
+        if not self.game.has_started:
+            self.game.timer.start()
+            self.current_view.update_timer()
 
         if self.game.has_player_select_mine(row, col):
-            self.game.reveal_all_mines()
-            timer = self.game.end_timer()
-            # TODO: Créer une fonction pour passer sur la fenetre de game over
+            self.loose_game(row, col)
+            return
 
         board = self.game.reveal_case(row, col)
+
+        if self.game.has_player_win_game():
+            self.win_game(board)
+            return
+
         self.current_view.update_board(board)
+
+    def loose_game(self, row, col):
+        self.game.reveal_all_mines()
+        board = self.game.reveal_case(row, col)
+        self.current_view.update_board(board)
+        self.game.end_timer()
+        self.show_game_over()
+
+    def win_game(self, board):
+        self.game.reveal_all_mines()
+        self.current_view.update_board(board)
+        timer = self.game.end_timer()
+        self.show_victory(timer)
 
     def plant_a_flag(self):
         if not self.game.is_possible_to_plant_a_flag(): return
@@ -97,7 +116,41 @@ class GameController:
         self.game.take_down_a_flag()
         self.current_view.update_flags(self.game.flag_number)
 
-
     def give_up(self):
         self.game.timer.stop()
         self.show_menu()
+
+########################################### VICTORY - GAME OVER  ###########################################
+
+    def show_victory(self, timer):
+        self.change_view(
+            VictoryView,
+            board=self.game.board,
+            timer=timer,
+            on_replay=self.replay,
+            on_change_difficulty=self.change_difficulty,
+            on_back_to_menu=self.back_to_menu,
+            on_save_score=self.save_score,
+        )
+
+    def show_game_over(self):
+        self.change_view(
+            GameOverView,
+            board=self.game.board,
+            on_replay=self.replay,
+            on_change_difficulty=self.change_difficulty,
+            on_back_to_menu=self.back_to_menu,
+        )
+
+    def replay(self):
+        self.show_party(self.game.difficulty)
+
+    def change_difficulty(self):
+        self.show_difficulties_list()
+
+    def back_to_menu(self):
+        self.show_menu()
+
+    def save_score(self):
+        print("saving score")
+

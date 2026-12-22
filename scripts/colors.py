@@ -8,3 +8,14 @@ COLORS = {
     "text": "#F2F3F5",
     "text_secondary": "#A5AAB6",
 }
+
+NUMBER_COLORS = {
+    1: "#6C8CFF",
+    2: "#5FD38D",
+    3: "#F16B73",
+    4: "#B48CFF",
+    5: "#FFB86C",
+    6: "#5FD3D3",
+    7: "#F2F3F5",
+    8: "#A5AAB6",
+}

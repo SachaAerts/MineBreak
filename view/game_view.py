@@ -1,51 +1,15 @@
 import tkinter as tk
 
-from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageTk
-from scripts import create_button
-from scripts import COLORS
+from scripts import *
 from model import DIFFICULTIES
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-MINE_IMAGE_PATH = BASE_DIR / "assets" / "images" / "mine.png"
-FLAG_IMAGE_PATH = BASE_DIR / "assets" / "images" / "flag.png"
-PIXEL_FONT_PATH = BASE_DIR / "assets" / "fonts" / "PressStart2P-Regular.ttf"
-
-FONT_FAMILY = "Arial"
 
 RIGHT_CLICK_EVENTS = ("<Button-2>", "<Button-3>")
 CELL_EVENTS = ("<Button-1>", *RIGHT_CLICK_EVENTS, "<Enter>", "<Leave>")
-NUMBER_COLORS = {
-    1: "#6C8CFF",
-    2: "#5FD38D",
-    3: "#F16B73",
-    4: "#B48CFF",
-    5: "#FFB86C",
-    6: "#5FD3D3",
-    7: "#F2F3F5",
-    8: "#A5AAB6",
-}
 
 TIMER_REFRESH_MS = 1000
 
-BOARD_MAX_WIDTH = 920
-BOARD_MAX_HEIGHT = 520
-BOARD_PADDING = 12
-CELL_MAX_SIZE = 40
-CELL_GAP = 2
-
-def compute_cell_size(rows, cols):                                                                          #
-    return min(                                                                                             #
-        CELL_MAX_SIZE,                                                                                      #
-        (BOARD_MAX_WIDTH - 2 * BOARD_PADDING) // cols,                                                      #
-        (BOARD_MAX_HEIGHT - 2 * BOARD_PADDING) // rows,                                                     #
-    )                                                                                                       #  Header size
-                                                                                                            #
-def compute_board_width(rows, cols):                                                              #
-    return cols * compute_cell_size(rows, cols) + 2 * BOARD_PADDING - CELL_GAP                              #
-                                                                                                            #
-HEADER_WIDTH = max(compute_board_width(difficulty.rows, difficulty.cols) for difficulty in DIFFICULTIES)    #
-HEADER_COLUMNS = 4                                                                                          #
+HEADER_WIDTH = max(compute_board_width(difficulty.rows, difficulty.cols) for difficulty in DIFFICULTIES)
+HEADER_COLUMNS = 4
 
 
 class GameView(tk.Frame):
@@ -70,7 +34,7 @@ class GameView(tk.Frame):
         self.board_canvas = None
         self.cells = []
         self.revealed_cells = set()
-        self.flags = {}  # (row, col) -> flag image id on the canvas
+        self.flags = {}
         self.cell_size = compute_cell_size(board.rows, board.cols)
         self.images = {}
 
@@ -129,7 +93,7 @@ class GameView(tk.Frame):
         canvas = tk.Canvas(
             parent,
             width=compute_board_width(rows, cols),
-            height=rows * cell_size + 2 * BOARD_PADDING - CELL_GAP,
+            height=compute_board_height(rows, cols),
             bg=COLORS["panel"],
             highlightthickness=0,
         )
@@ -179,7 +143,7 @@ class GameView(tk.Frame):
         x, y = canvas.coords(self.cells[row][col])[:2]
         # "disabled" so the image doesn't catch mouse events: hover and clicks still reach the cell under it
         self.flags[(row, col)] = canvas.create_image(
-            x, y, image=self.get_flag_image(), anchor="nw", state="disabled"
+            x, y, image=get_flag_image(self.images, self.cell_size), anchor="nw", state="disabled"
         )
 
     def remove_flag(self, row, col):
@@ -219,50 +183,14 @@ class GameView(tk.Frame):
         self.revealed_cells.add((row, col))
 
         if case.is_trap:
-            image = self.get_mine_image()
+            image = get_mine_image(self.images, self.cell_size)
         elif case.number_of_mines_in_area != 0:
-            image = self.get_number_image(case.number_of_mines_in_area)
+            image = get_number_image(self.images, self.cell_size, case.number_of_mines_in_area)
         else:
             return
 
         x, y = canvas.coords(cell)[:2]
         canvas.create_image(x, y, image=image, anchor="nw")
-
-
-############################################################# Images #############################################################
-
-    def get_mine_image(self):
-        if "mine" not in self.images:
-            inner_size = self.cell_size - CELL_GAP
-            image = Image.open(MINE_IMAGE_PATH).convert("RGBA")
-            image = image.resize((inner_size, inner_size), Image.Resampling.NEAREST)
-            self.images["mine"] = ImageTk.PhotoImage(image)
-        return self.images["mine"]
-
-    def get_flag_image(self):
-        if "flag" not in self.images:
-            inner_size = self.cell_size - CELL_GAP
-            image = Image.open(FLAG_IMAGE_PATH).convert("RGBA")
-            image = image.resize((inner_size, inner_size), Image.Resampling.LANCZOS)
-            self.images["flag"] = ImageTk.PhotoImage(image)
-        return self.images["flag"]
-
-    def get_number_image(self, number):
-        key = f"number_{number}"
-        if key not in self.images:
-            inner_size = self.cell_size - CELL_GAP
-            font_size = max(8, (inner_size // 2) // 8 * 8)
-            font = ImageFont.truetype(str(PIXEL_FONT_PATH), font_size)
-
-            image = Image.new("RGBA", (inner_size, inner_size), (0, 0, 0, 0))
-            draw = ImageDraw.Draw(image)
-            draw.fontmode = "1"
-            draw.text(
-                (inner_size / 2, inner_size / 2), str(number),
-                font=font, fill=NUMBER_COLORS.get(number, COLORS["text"]), anchor="mm",
-            )
-            self.images[key] = ImageTk.PhotoImage(image)
-        return self.images[key]
 
 
 ######################################################### Static methods #########################################################

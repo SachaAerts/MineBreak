@@ -9,6 +9,7 @@ class Game:
         self.timer = Timer()
         self.board = Board(difficulty)
         self.has_started = False
+        self.number_of_remaining_valid_cells = (difficulty.rows * difficulty.cols) - difficulty.mines
 
     def has_player_select_mine(self, row, col):
         return self.board.has_player_select_mine(row, col)
@@ -24,13 +25,15 @@ class Game:
         if not self.has_started:
             self.has_started = True
             self.board.generate_board(self.difficulty.mines, row, col)
-            return self.board.reveal_case(self.board.game_board[row][col])
 
-        return self.board.reveal_case(self.board.game_board[row][col])
+        number_of_case_revealed_now = self.board.reveal_case(self.board.game_board[row][col])
+        self.number_of_remaining_valid_cells -= number_of_case_revealed_now
+        return self.board.game_board
 
-    # TODO: Faire la condition de victoire et de défaite
-    # TODO: Faire un bouton de pause
-    # TODO: Faire un bouton pour accéder aux paramètres
+    def has_player_win_game(self):
+        return self.number_of_remaining_valid_cells == 0
+
+    # TODO: Faire un bouton pour accéder aux paramètres -> Doit mettre pause au chrono
 
     def is_possible_to_plant_a_flag(self):
         return self.flag_number > 0

@@ -87,13 +87,12 @@ class Board:
     def reveal_case(self, case_selected: CaseBoard):
         if case_selected.number_of_mines_in_area != 0:   #
             case_selected.is_hidden = False              # Verif if case selected is a number
-            return self.game_board                       #
+            return 1                                     #
 
-        self.explore_cases(case_selected)
+        number_of_case_revealed_now = 0
+        return self.explore_cases(case_selected, number_of_case_revealed_now)
 
-        return self.game_board
-
-    def explore_cases(self, case_selected: CaseBoard):
+    def explore_cases(self, case_selected, number_of_case_revealed_now):
         queue = deque([case_selected])
 
         while queue:
@@ -101,9 +100,12 @@ class Board:
 
             if not case.is_hidden: continue
             case.is_hidden = False
+            number_of_case_revealed_now += 1
             if case.number_of_mines_in_area != 0: continue
 
             queue = self.visit_neighbors(queue, case)
+
+        return number_of_case_revealed_now
 
     def visit_neighbors(self, queue, case):
         for row in range(case.row - 1, case.row + 2):
