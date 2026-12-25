@@ -1,14 +1,18 @@
 import tkinter as tk
 from scripts.colors import COLORS
+from scripts.layout import WINDOW_WIDTH, WINDOW_HEIGHT
 from game_controller import GameController
-
-WINDOW_WIDTH = 1000
-WINDOW_HEIGHT = 700
+from model import Sound
 
 def start_game():
+    # TODO: Faire les parametres et les importer ici
     window = create_window()
-    game_controller = GameController(window)
+    sound_gestionnary = Sound(0.1, "tiles_under_glass.ogg") # TODO: Changer par les parametres stockés dans le json
+    game_controller = GameController(window, sound_gestionnary)
+
     game_controller.show_menu()
+    sound_gestionnary.start_music()
+
     window.mainloop()
 
 def create_window():

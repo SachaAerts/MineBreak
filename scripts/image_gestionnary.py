@@ -6,13 +6,26 @@ from .layout import CELL_GAP
 BASE_DIR = Path(__file__).resolve().parent.parent
 MINE_IMAGE_PATH = BASE_DIR / "assets" / "images" / "mine.png"
 FLAG_IMAGE_PATH = BASE_DIR / "assets" / "images" / "flag.png"
+LOGO_IMAGE_PATH = BASE_DIR / "assets" / "images" / "logo.png"
 PIXEL_FONT_PATH = BASE_DIR / "assets" / "fonts" / "PressStart2P-Regular.ttf"
 
 TITLE_FONT_SIZE = 40
 TITLE_SHADOW_OFFSET = 4
 
-def get_title_image(images, title_text, title_color, title_shadow_color):
-    key = f"title_{title_text}"
+def get_logo_pil_image(images):
+    if "logo_pil" not in images:
+        images["logo_pil"] = Image.open(LOGO_IMAGE_PATH).convert("RGBA")
+    return images["logo_pil"]
+
+
+def get_logo_image(images):
+    if "logo" not in images:
+        images["logo"] = ImageTk.PhotoImage(get_logo_pil_image(images))
+    return images["logo"]
+
+
+def get_title_pil_image(images, title_text, title_color, title_shadow_color):
+    key = f"title_pil_{title_text}"
     if key not in images:
         font = ImageFont.truetype(str(PIXEL_FONT_PATH), TITLE_FONT_SIZE)
         left, top, right, bottom = font.getbbox(title_text)
@@ -27,7 +40,15 @@ def get_title_image(images, title_text, title_color, title_shadow_color):
             font=font, fill=title_shadow_color,
         )
         draw.text((-left, -top), title_text, font=font, fill=title_color)
-        images[key] = ImageTk.PhotoImage(image)
+        images[key] = image
+    return images[key]
+
+
+def get_title_image(images, title_text, title_color, title_shadow_color):
+    key = f"title_{title_text}"
+    if key not in images:
+        pil_image = get_title_pil_image(images, title_text, title_color, title_shadow_color)
+        images[key] = ImageTk.PhotoImage(pil_image)
     return images[key]
 
 def get_mine_image(images, cell_size):

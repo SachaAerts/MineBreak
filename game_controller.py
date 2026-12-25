@@ -1,21 +1,32 @@
 import tkinter as tk
 
 from model import DIFFICULTIES, Game
+from scripts import apply_transparent_backgrounds
 from view import *
 
 
 class GameController:
-    def __init__(self, window: tk.Tk):
+    def __init__(self, window: tk.Tk, sound_gestionnary):
         self.window = window
         self.current_view = None
         self.game = None
+        self.sound_gestionnary = sound_gestionnary
 
     def change_view(self, view_class, **kwargs):
-        if self.current_view is not None:
-            self.current_view.destroy()
+        old_view = self.current_view
 
-        self.current_view = view_class(self.window, **kwargs)
-        self.current_view.pack(expand=True, fill="both")
+        new_view = view_class(self.window, **kwargs)
+        new_view.place(x=0, y=0, relwidth=1, relheight=1)
+        if old_view is not None:
+            new_view.lower(old_view)
+
+        apply_transparent_backgrounds(new_view)
+        new_view.lift()
+
+        if old_view is not None:
+            old_view.destroy()
+
+        self.current_view = new_view
 
 
 ################################################   MENU   ################################################
@@ -34,9 +45,15 @@ class GameController:
 
     def go_to_settings(self):
         print("Going to settings")
+        # TODO: Faire la page de settings
 
     def go_to_stats(self):
         print("Going to stats")
+        # TODO: Faire la page des scores.
+
+    def quit(self):
+        self.sound_gestionnary.stop_music()
+        self.window.destroy()
 
 
 #########################################   Difficulties list   #########################################
@@ -153,4 +170,5 @@ class GameController:
 
     def save_score(self):
         print("saving score")
+        # TODO: Faire en sorte de pouvoir sauvegarder le score
 

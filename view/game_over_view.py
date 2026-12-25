@@ -11,7 +11,8 @@ BUTTONS_SPACING = 8
 
 class GameOverView(tk.Frame):
     def __init__(self, parent: tk.Tk, board, on_replay, on_change_difficulty, on_back_to_menu, flags=None):
-        super().__init__(parent, bg=COLORS["background"])
+        super().__init__(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        init_transparency(self)
 
         self.board = board
         self.flags = flags or set()
@@ -26,8 +27,11 @@ class GameOverView(tk.Frame):
         self.create_game_over()
 
     def create_game_over(self):
-        content = tk.Frame(self, bg=COLORS["background"])
+        make_transparent(self, self)
+
+        content = tk.Frame(self, bg=COLORS["background"], bd=0, highlightthickness=0)
         content.place(relx=0.5, rely=0.5, anchor="center")
+        make_transparent(self, content)
 
         title = self.create_title(content)
         title.pack(pady=(0, 20))
@@ -43,7 +47,9 @@ class GameOverView(tk.Frame):
 
     def create_title(self, parent):
         title_image = get_title_image(self.images, TITLE_TEXT, COLORS["danger"], TITLE_SHADOW_COLOR)
-        title = tk.Label(parent, image=title_image, bg=COLORS["background"])
+        title = tk.Label(parent, image=title_image, borderwidth=0, highlightthickness=0)
+        title_pil_image = get_title_pil_image(self.images, TITLE_TEXT, COLORS["danger"], TITLE_SHADOW_COLOR)
+        make_transparent(self, title, foreground=title_pil_image)
         return title
 
 
@@ -95,7 +101,8 @@ class GameOverView(tk.Frame):
 ############################################################# Buttons #############################################################
 
     def create_buttons(self, parent):
-        buttons = tk.Frame(parent, bg=COLORS["background"])
+        buttons = tk.Frame(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        make_transparent(self, buttons)
 
         replay_button = create_button(
             buttons, "Rejouer", self.on_replay,

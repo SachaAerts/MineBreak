@@ -15,7 +15,8 @@ HEADER_COLUMNS = 4
 class GameView(tk.Frame):
     def __init__(self, parent: tk.Tk, board, mines, number_of_flags, on_case_click, on_timer_tick, on_give_up,
                  on_plant_flag, on_take_down_flag):
-        super().__init__(parent, bg=COLORS["background"])
+        super().__init__(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        init_transparency(self)
 
         self.board = board
         self.mines = mines
@@ -41,8 +42,11 @@ class GameView(tk.Frame):
         self.create_game()
 
     def create_game(self):
-        content = tk.Frame(self, bg=COLORS["background"])
+        make_transparent(self, self)
+
+        content = tk.Frame(self, bg=COLORS["background"], bd=0, highlightthickness=0)
         content.place(relx=0.5, rely=0.5, anchor="center")
+        make_transparent(self, content)
 
         header = self.create_header(content)
         header.pack(fill="x", pady=(0, 20))
@@ -54,7 +58,8 @@ class GameView(tk.Frame):
 ############################################################## Header ##############################################################
 
     def create_header(self, parent):
-        header = tk.Frame(parent, bg=COLORS["background"])
+        header = tk.Frame(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        make_transparent(self, header)
         for column in range(HEADER_COLUMNS):
             header.columnconfigure(
                 column, weight=1, uniform="header", minsize=HEADER_WIDTH // HEADER_COLUMNS

@@ -13,7 +13,8 @@ HEADER_SPACING = 24
 
 class VictoryView(tk.Frame):
     def __init__(self, parent: tk.Tk, board, timer, on_replay, on_change_difficulty, on_back_to_menu, on_save_score):
-        super().__init__(parent, bg=COLORS["background"])
+        super().__init__(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        init_transparency(self)
 
         self.board = board
         self.timer = timer
@@ -29,8 +30,11 @@ class VictoryView(tk.Frame):
         self.create_victory()
 
     def create_victory(self):
-        content = tk.Frame(self, bg=COLORS["background"])
+        make_transparent(self, self)
+
+        content = tk.Frame(self, bg=COLORS["background"], bd=0, highlightthickness=0)
         content.place(relx=0.5, rely=0.5, anchor="center")
+        make_transparent(self, content)
 
         header = self.create_header(content)
         header.pack(pady=(0, 20))
@@ -45,7 +49,8 @@ class VictoryView(tk.Frame):
 ############################################################## Header ##############################################################
 
     def create_header(self, parent):
-        header = tk.Frame(parent, bg=COLORS["background"])
+        header = tk.Frame(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        make_transparent(self, header)
 
         title = self.create_title(header)
         title.pack(side="left", padx=(0, HEADER_SPACING))
@@ -57,7 +62,9 @@ class VictoryView(tk.Frame):
 
     def create_title(self, parent):
         title_image = get_title_image(self.images, TITLE_TEXT, TITLE_COLOR, TITLE_SHADOW_COLOR)
-        title = tk.Label(parent, image=title_image, bg=COLORS["background"])
+        title = tk.Label(parent, image=title_image, borderwidth=0, highlightthickness=0)
+        title_pil_image = get_title_pil_image(self.images, TITLE_TEXT, TITLE_COLOR, TITLE_SHADOW_COLOR)
+        make_transparent(self, title, foreground=title_pil_image)
         return title
 
     def create_timer_panel(self, parent):
@@ -125,7 +132,8 @@ class VictoryView(tk.Frame):
 ############################################################# Buttons #############################################################
 
     def create_buttons(self, parent):
-        buttons = tk.Frame(parent, bg=COLORS["background"])
+        buttons = tk.Frame(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        make_transparent(self, buttons)
 
         save_button = create_button(
             buttons, "Sauvegarder", self.on_save_score,

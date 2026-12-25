@@ -2,6 +2,7 @@ import tkinter as tk
 
 from scripts import create_button
 from scripts import COLORS
+from scripts import init_transparency, make_transparent
 
 FONT_FAMILY = "Arial"
 
@@ -16,7 +17,8 @@ PREVIEW_CELL = 5
 
 class DifficultiesListView(tk.Frame):
     def __init__(self, parent: tk.Tk, difficulties_list, on_select_difficulty, on_back):
-        super().__init__(parent, bg=COLORS["background"])
+        super().__init__(parent, bg=COLORS["background"], bd=0, highlightthickness=0)
+        init_transparency(self)
 
         self.on_select_difficulty = on_select_difficulty
         self.on_back = on_back
@@ -24,29 +26,35 @@ class DifficultiesListView(tk.Frame):
         self.create_difficulties_list(difficulties_list)
 
     def create_difficulties_list(self, difficulties_list):
-        content = tk.Frame(self, bg=COLORS["background"])
+        make_transparent(self, self)
+
+        content = tk.Frame(self, bg=COLORS["background"], bd=0, highlightthickness=0)
         content.place(relx=0.5, rely=0.5, anchor="center")
+        make_transparent(self, content)
 
         title = tk.Label(
             content,
             text="Choisir une difficulté",
-            bg=COLORS["background"],
+            bg=COLORS["background"], bd=0, highlightthickness=0,
             fg=COLORS["text"],
             font=(FONT_FAMILY, 28, "bold"),
         )
         title.pack()
+        make_transparent(self, title)
 
         subtitle = tk.Label(
             content,
             text="Sélectionnez la taille du plateau",
-            bg=COLORS["background"],
+            bg=COLORS["background"], bd=0, highlightthickness=0,
             fg=COLORS["text_secondary"],
             font=(FONT_FAMILY, 12),
         )
         subtitle.pack(pady=(12, 48))
+        make_transparent(self, subtitle)
 
-        cards = tk.Frame(content, bg=COLORS["background"])
+        cards = tk.Frame(content, bg=COLORS["background"], bd=0, highlightthickness=0)
         cards.pack()
+        make_transparent(self, cards)
         for index, difficulty in enumerate(difficulties_list):
             card = self.create_card(cards, difficulty)
             card.grid(row=0, column=index, padx=12)
